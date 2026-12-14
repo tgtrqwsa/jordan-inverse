@@ -42,6 +42,6 @@ bool init_from_file(vector<double>& A, int n, const char* filename) {
             return false;
     
 
-    A.swap(data);
+    A.swap(data);  
     return true;
 }
