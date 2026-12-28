@@ -1,27 +1,35 @@
 #include "utils.h"
+#include "utils_second.h"
 #include "init.h"
 #include <chrono>
 
 int main(int argc, char* argv[]) {
-    if(argc != 4 && argc != 5)
+    bool proverka = argc < 6 || argc > 6;
+    //printf("%d\n", argc);
+    if(proverka)
         return 1;
 
     int n = atoi(argv[1]);
     int m = atoi(argv[2]);
     int k = atoi(argv[3]);
 
+    int num_threads;
+    int nomer;
     vector<double> A = {};
-    if(k == 0 && (argc == 5 || argc == 4))
+    if(k == 0 && !proverka) {
         init_from_file(A, n, argv[4]);
 
-    else if(k == 0 && (argc != 5 && argc != 4))
-        return 2;
-    
-    else 
+        num_threads = atoi(argv[5]);
+        nomer = atoi(argv[6]);
+    }
+    else {
         init(A, n, k);
+        
+        num_threads = atoi(argv[4]);
+        nomer = atoi(argv[5]);
+    }
     
-    int num_threads = (argc == 5) ? atoi(argv[4]) : 0;
-    printf("n=%d, mode=%d, threads=%d\n", n, k, num_threads);
+    printf("n=%d, mode=%d, threads=%d\nЗадача номер %d.\n", n, k, num_threads, nomer);
 
     vector<double> A0 = A;
     vector<double> B = {};
@@ -29,13 +37,21 @@ int main(int argc, char* argv[]) {
 
     //init(B,n,(k+1)%5);
     auto start = chrono::steady_clock::now();
-    function_pthread(A, B, n, num_threads);
+    if(nomer == 1)
+        treads_function(A, B, n, num_threads);
+    else if(nomer == 2)
+        treads_function_second(A, B, n, num_threads);
+    else   
+        printf("NEPRAVILNYI NOMER!!!\n");
+
     //multiply_matrix(A,B,C,n,num_threads);
     auto end = chrono::steady_clock::now();
 
     auto passed = chrono::duration_cast<chrono::milliseconds>(end - start);
 
     printf("%lld\n", (long long)passed.count());
+
+    //print_matrix(A,n,n,m);
 
     double res = nevyzka(A0, B, n);
     printf("невязка = %e\n", res);

@@ -1,5 +1,4 @@
 #include "utils.h"
-#include <pthread.h>
 #include <atomic>
 
 #define a(i,j) (A[(n)*((i) - 1) + (j) - 1])
@@ -73,6 +72,7 @@ struct ContextMult {
     ContextMult(GeneralContextMult& gcm, int id) : gcm(gcm), pid(id)
     {}
 };
+
 
 void barrier(ContextMult& ctx) {
     pthread_mutex_lock(&ctx.gcm.lock);
@@ -172,6 +172,7 @@ double nevyzka(vector<double>& A, vector<double>& B, int n) {
     return ret;
 }
 
+
 struct GeneralContext {
     vector<double>& A;
     vector<double>& ret;
@@ -201,7 +202,6 @@ struct Context {
     Context(GeneralContext &gc, int ind):gc(gc), tread_ind(ind), to_compare((gc.size/8) + 1)
     {}
 };
-
 
 void barrier(Context& ctx) {
     pthread_mutex_lock(&ctx.gc.lock);
@@ -357,11 +357,4 @@ void treads_function(vector<double>& A, vector<double>& B, int n, int m) {
 
     if(gc.failed)
         B = N;
-    
-
-    
-}
-
-void function_pthread(vector<double>& A, vector<double>& B, int n, int num_threads) {
-    treads_function(A, B, n, num_threads);
 }
